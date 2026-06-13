@@ -1,0 +1,80 @@
+# Audio datasets
+data/**
+!data/.keep
+!data/evaluation_results/
+!data/evaluation_results/**
+
+# Audio formats
+*.flac
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# Node / Vue.js
+dashboard/node_modules/
+dashboard/dist/
+
+# Logs
+logs/*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Streamlit cache
+.streamlit/
+
+# VS Code settings (optional)
+.vscode/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Model weights (HUGE)
+models/
+
+# HuggingFace cache
+.cache/
+huggingface/
+
+# Dataset outputs
+
+transcripts/
+ground_truth/
+src/stt/config.py
+src/dataset/librispeech_dev_clean_metadata.csv
+src/evaluation/ground_truth/
+src/evaluation/transcripts/
+
+# Transcripts (generated)
+src/evaluation/stt/transcripts/
+
+
+# Model files
+models/
+*.bin
+*.onnx
