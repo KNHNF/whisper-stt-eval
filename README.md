@@ -106,12 +106,12 @@ Results are saved to `data/evaluation_results/{model}_results.csv` with columns:
 
 ## Decoding Modes
 
-**Baseline** — minimal decoding, fast:
+**Baseline** - minimal decoding, fast:
 ```python
 beam_size=1, temperature=0.0, vad_filter=True
 ```
 
-**Improved** — fuller search with fallback:
+**Improved** - fuller search with fallback:
 ```python
 beam_size=5, best_of=5, patience=1.2,
 temperature=[0.0, 0.2, 0.4],   # falls back on high repetition
