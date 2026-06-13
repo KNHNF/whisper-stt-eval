@@ -1,0 +1,175 @@
+# STT Evaluation
+
+[![Python](https://img.shields.io/badge/Python-3.10+-3572A5?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![faster-whisper](https://img.shields.io/badge/faster--whisper-1.0.3-10b981?style=flat-square)](https://github.com/SYSTRAN/faster-whisper)
+[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa?style=flat-square)](LICENSE)
+
+Speech-to-text evaluation pipeline using Faster Whisper on LibriSpeech dev-clean. Measures WER, CER, and latency across two model sizes (tiny, small) and two decoding modes (baseline, improved). Includes a Streamlit dashboard for live transcription and side-by-side comparisons.
+
+---
+
+## Results
+
+50 utterances from LibriSpeech dev-clean (speaker 1272), all runs on CPU.
+
+| Model | Decoding | Avg WER | Avg CER | Avg Latency |
+|---|---|---|---|---|
+| tiny | baseline | 17.3% | 8.0% | 0.53s |
+| tiny | improved | 17.5% | 8.5% | 0.96s |
+| small | baseline | 8.5% | 5.5% | 4.50s |
+| small | improved | 8.5% | 5.4% | 5.24s |
+
+Key takeaways:
+
+- The small model cuts WER roughly in half compared to tiny (8.5% vs 17.3%)
+- Improved decoding (beam_size=5, temperature fallback, patience=1.2) adds negligible accuracy gains but roughly doubles latency on tiny and adds ~0.7s on small
+- Tiny runs fast enough for real-time use on CPU; small is better suited for offline or batch work
+
+---
+
+## What it does
+
+- Transcribes `.flac` audio with `faster-whisper` (tiny or small model)
+- Computes WER and CER using `jiwer` with lowercase + punctuation normalization
+- Measures per-utterance wall-clock latency
+- Saves results to CSV in `data/evaluation_results/`
+- Streamlit dashboard for live transcription demo, per-model result tables, and baseline vs improved comparisons
+
+---
+
+## Project Structure
+
+| Path | Contents |
+|---|---|
+| `src/stt/` | Transcription class, config, audio utils |
+| `src/evaluation/` | Main eval script, WER/CER/latency helpers |
+| `src/scripts/` | Batch transcription, ground truth extraction, dataset cleaning |
+| `src/streamlit_app/` | Dashboard |
+| `data/audio/librispeech/` | LibriSpeech dev-clean audio |
+| `data/evaluation_results/` | Output CSVs (one per model/variant) |
+| `notebooks/` | Per-model analysis and model comparison notebooks |
+
+---
+
+## Setup
+
+**1. Get the dataset**
+
+Download [LibriSpeech dev-clean](https://www.openslr.org/12) and extract to `data/audio/librispeech/dev-clean/`.
+
+**2. Get the models**
+
+Faster Whisper models are downloaded automatically on first run, or place pre-downloaded models in the path set in `src/stt/config.py`:
+
+```python
+LOCAL_MODEL_DIR = "E:/Coding/models/faster-whisper"
+```
+
+**3. Create and activate a virtual environment**
+
+```bash
+python -m venv venv
+venv\Scripts\activate       # Windows
+source venv/bin/activate    # macOS/Linux
+```
+
+**4. Install dependencies**
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Running the Evaluation
+
+```bash
+python -m src.evaluation.evaluate_librispeech
+```
+
+Or use the PowerShell script:
+
+```powershell
+.\run_evaluation.ps1
+```
+
+To switch models, edit `evaluate_all()` in `evaluate_librispeech.py`:
+
+```python
+models = ["tiny_baseline", "tiny_improved", "small_baseline", "small_improved"]
+```
+
+Results are saved to `data/evaluation_results/{model}_results.csv` with columns: `utt`, `wer`, `cer`, `latency`, `ref`, `hyp`.
+
+---
+
+## Decoding Modes
+
+**Baseline** — minimal decoding, fast:
+```python
+beam_size=1, temperature=0.0, vad_filter=True
+```
+
+**Improved** — fuller search with fallback:
+```python
+beam_size=5, best_of=5, patience=1.2,
+temperature=[0.0, 0.2, 0.4],   # falls back on high repetition
+compression_ratio_threshold=2.4,
+no_speech_threshold=0.6,
+condition_on_previous_text=False,
+initial_prompt="Transcribe the audio clearly."
+```
+
+---
+
+## Streamlit Dashboard
+
+```bash
+streamlit run src/streamlit_app/app.py
+```
+
+Tabs: live STT demo, per-model evaluation tables, model comparison, baseline vs improved, overall summary.
+
+---
+
+## Tech Stack
+
+| Tool | Use |
+|---|---|
+| faster-whisper | Transcription (CTranslate2 backend) |
+| jiwer | WER / CER computation |
+| LibriSpeech dev-clean | Evaluation dataset |
+| Pandas, Matplotlib, Seaborn | Analysis and plots |
+| Streamlit | Dashboard |
+| Jupyter | Exploratory notebooks |
+
+---
+
+## Limitations
+
+- All latency figures are on CPU (int8 compute); GPU would reduce them significantly
+- Evaluation covers 50 utterances from a single speaker (1272) — not representative of broader acoustic diversity
+- Improved decoding does not meaningfully reduce WER on this dataset; the overhead may not be worth it for CPU deployments
+- No punctuation or casing in WER calculation (both ref and hyp are lowercased and stripped of punctuation before scoring)
+
+---
+
+## Future Work
+
+- Evaluate on a broader speaker and noise variety
+- Add GPU latency benchmarks for comparison
+- Experiment with language model rescoring
+- Test medium and large-v2 models
+- Add confidence / word-level timestamp export
+
+---
+
+## Author
+
+**Karan Homayounfar** · MSc Data Science, UWE Bristol
+[Portfolio](https://karan-portfolio-al7.pages.dev) · [LinkedIn](https://linkedin.com/in/karan-homayounfar) · [GitHub](https://github.com/KNHNF)
+
+## License
+
+MIT
