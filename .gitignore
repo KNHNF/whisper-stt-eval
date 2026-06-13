@@ -65,7 +65,6 @@ huggingface/
 
 transcripts/
 ground_truth/
-src/stt/config.py
 src/dataset/librispeech_dev_clean_metadata.csv
 src/evaluation/ground_truth/
 src/evaluation/transcripts/

@@ -1,0 +1,21 @@
+# Full local dev dependencies
+# Install with: pip install -r requirements-dev.txt
+-r requirements.txt
+
+# Analysis
+matplotlib==3.10.8
+seaborn==0.13.2
+
+# Notebooks
+jupyter==1.1.1
+notebook==7.5.4
+jupyterlab==4.5.5
+ipykernel==7.2.0
+ipython==9.10.0
+ipywidgets==8.1.8
+
+# Utilities
+sounddevice==0.4.7
+python-dotenv==1.2.2
+psutil==7.2.2
+keyboard==0.13.5

@@ -1,8 +1,8 @@
 # STT Evaluation
 
-[![Python](https://img.shields.io/badge/Python-3.10+-3572A5?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.11-3572A5?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![faster-whisper](https://img.shields.io/badge/faster--whisper-1.0.3-10b981?style=flat-square)](https://github.com/SYSTRAN/faster-whisper)
-[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://whisper-stt-eval-d87gxkluyugzx8hf3rze4u.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa?style=flat-square)](LICENSE)
 
 Speech-to-text evaluation pipeline using Faster Whisper on LibriSpeech dev-clean. Measures WER, CER, and latency across two model sizes (tiny, small) and two decoding modes (baseline, improved). Includes a Streamlit dashboard for live transcription and side-by-side comparisons.
@@ -106,12 +106,12 @@ Results are saved to `data/evaluation_results/{model}_results.csv` with columns:
 
 ## Decoding Modes
 
-**Baseline** — minimal decoding, fast:
+**Baseline** - minimal decoding, fast:
 ```python
 beam_size=1, temperature=0.0, vad_filter=True
 ```
 
-**Improved** — fuller search with fallback:
+**Improved** - fuller search with fallback:
 ```python
 beam_size=5, best_of=5, patience=1.2,
 temperature=[0.0, 0.2, 0.4],   # falls back on high repetition
@@ -149,7 +149,7 @@ Tabs: live STT demo, per-model evaluation tables, model comparison, baseline vs 
 ## Limitations
 
 - All latency figures are on CPU (int8 compute); GPU would reduce them significantly
-- Evaluation covers 50 utterances from a single speaker (1272) — not representative of broader acoustic diversity
+- Evaluation covers 50 utterances from a single speaker (1272), not representative of broader acoustic diversity
 - Improved decoding does not meaningfully reduce WER on this dataset; the overhead may not be worth it for CPU deployments
 - No punctuation or casing in WER calculation (both ref and hyp are lowercased and stripped of punctuation before scoring)
 

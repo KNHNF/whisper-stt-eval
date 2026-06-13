@@ -47,12 +47,15 @@ TABS = st.tabs(
 
 
 @st.cache_resource
-def load_stt_model(model_key: str, improved: bool = True) -> FasterWhisperSTT:
+def load_stt_model(model_key: str, improved: bool = True):
     model_map = {
         "tiny": "tiny",
         "small": "small",
     }
-    return FasterWhisperSTT(model_size=model_map[model_key], improved=improved)
+    try:
+        return FasterWhisperSTT(model_size=model_map[model_key], improved=improved)
+    except Exception:
+        return None
 
 
 def load_csv(model: str, variant: str) -> pd.DataFrame | None:
@@ -127,6 +130,9 @@ These changes help larger models more than tiny models.
 
         if audio_path and st.button("Run transcription"):
             stt = load_stt_model(model_choice, improved=improved_flag)
+            if stt is None:
+                st.error("Model failed to load. The model may still be downloading or is unavailable in this environment.")
+                st.stop()
             result = stt.transcribe(audio_path)
             hyp = result["text"]
 
