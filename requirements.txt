@@ -1,11 +1,2 @@
-# STT + evaluation
-faster-whisper==1.0.3
-jiwer==3.0.3
-soundfile==0.13.1
-
-# Data
-numpy==2.4.2
 pandas==3.0.1
-
-# Dashboard
 streamlit==1.57.0

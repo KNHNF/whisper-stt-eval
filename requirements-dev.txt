@@ -1,8 +1,17 @@
-# Full local dev dependencies
-# Install with: pip install -r requirements-dev.txt
+# Full local dev dependencies (includes cloud deps)
+# pip install -r requirements-dev.txt
+
+# Dashboard (cloud)
 -r requirements.txt
 
+# STT + evaluation
+faster-whisper==1.0.3
+jiwer==3.0.3
+soundfile==0.13.1
+sounddevice==0.4.7
+
 # Analysis
+numpy==2.4.2
 matplotlib==3.10.8
 seaborn==0.13.2
 
@@ -15,7 +24,6 @@ ipython==9.10.0
 ipywidgets==8.1.8
 
 # Utilities
-sounddevice==0.4.7
 python-dotenv==1.2.2
 psutil==7.2.2
 keyboard==0.13.5

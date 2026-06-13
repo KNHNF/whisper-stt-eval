@@ -2,10 +2,10 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11-3572A5?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![faster-whisper](https://img.shields.io/badge/faster--whisper-1.0.3-10b981?style=flat-square)](https://github.com/SYSTRAN/faster-whisper)
-[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://whisper-stt-eval-d87gxkluyugzx8hf3rze4u.streamlit.app/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-live%20dashboard-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://whisper-stt-eval-d87gxkluyugzx8hf3rze4u.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa?style=flat-square)](LICENSE)
 
-Speech-to-text evaluation pipeline using Faster Whisper on LibriSpeech dev-clean. Measures WER, CER, and latency across two model sizes (tiny, small) and two decoding modes (baseline, improved). Includes a Streamlit dashboard for live transcription and side-by-side comparisons.
+Speech-to-text evaluation pipeline using Faster Whisper on LibriSpeech dev-clean. Measures WER, CER, and latency across two model sizes (tiny, small) and two decoding modes (baseline, improved).
 
 ---
 
@@ -22,9 +22,9 @@ Speech-to-text evaluation pipeline using Faster Whisper on LibriSpeech dev-clean
 
 Key takeaways:
 
-- The small model cuts WER roughly in half compared to tiny (8.5% vs 17.3%)
-- Improved decoding (beam_size=5, temperature fallback, patience=1.2) adds negligible accuracy gains but roughly doubles latency on tiny and adds ~0.7s on small
-- Tiny runs fast enough for real-time use on CPU; small is better suited for offline or batch work
+- Small cuts WER roughly in half vs tiny (8.5% vs 17.3%) at the cost of ~9x more latency on CPU
+- Improved decoding adds negligible accuracy gains but roughly doubles latency on tiny and adds ~0.7s on small
+- Tiny is viable for real-time CPU use; small is better suited to batch or offline work
 
 ---
 
@@ -34,7 +34,7 @@ Key takeaways:
 - Computes WER and CER using `jiwer` with lowercase + punctuation normalization
 - Measures per-utterance wall-clock latency
 - Saves results to CSV in `data/evaluation_results/`
-- Streamlit dashboard for live transcription demo, per-model result tables, and baseline vs improved comparisons
+- Streamlit dashboard showing per-model result tables, model comparisons, and transcript-level inspection
 
 ---
 
@@ -45,7 +45,8 @@ Key takeaways:
 | `src/stt/` | Transcription class, config, audio utils |
 | `src/evaluation/` | Main eval script, WER/CER/latency helpers |
 | `src/scripts/` | Batch transcription, ground truth extraction, dataset cleaning |
-| `src/streamlit_app/` | Dashboard |
+| `src/streamlit_app/dashboard.py` | Cloud evaluation dashboard (deployed) |
+| `src/streamlit_app/app.py` | Full local app with live transcription demo |
 | `data/audio/librispeech/` | LibriSpeech dev-clean audio |
 | `data/evaluation_results/` | Output CSVs (one per model/variant) |
 | `notebooks/` | Per-model analysis and model comparison notebooks |
@@ -60,10 +61,10 @@ Download [LibriSpeech dev-clean](https://www.openslr.org/12) and extract to `dat
 
 **2. Get the models**
 
-Faster Whisper models are downloaded automatically on first run, or place pre-downloaded models in the path set in `src/stt/config.py`:
+Faster Whisper models download automatically on first run. To use a local copy, set the path in `src/stt/config.py`:
 
 ```python
-LOCAL_MODEL_DIR = "E:/Coding/models/faster-whisper"
+LOCAL_MODEL_DIR = "path/to/faster-whisper/models"
 ```
 
 **3. Create and activate a virtual environment**
@@ -77,7 +78,7 @@ source venv/bin/activate    # macOS/Linux
 **4. Install dependencies**
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 ---
@@ -114,7 +115,7 @@ beam_size=1, temperature=0.0, vad_filter=True
 **Improved** - fuller search with fallback:
 ```python
 beam_size=5, best_of=5, patience=1.2,
-temperature=[0.0, 0.2, 0.4],   # falls back on high repetition
+temperature=[0.0, 0.2, 0.4],
 compression_ratio_threshold=2.4,
 no_speech_threshold=0.6,
 condition_on_previous_text=False,
@@ -123,13 +124,19 @@ initial_prompt="Transcribe the audio clearly."
 
 ---
 
-## Streamlit Dashboard
+## Streamlit
+
+**Cloud dashboard** (evaluation results, no model required):
+
+[whisper-stt-eval.streamlit.app](https://whisper-stt-eval-d87gxkluyugzx8hf3rze4u.streamlit.app/)
+
+**Local app** (includes live transcription demo):
 
 ```bash
 streamlit run src/streamlit_app/app.py
 ```
 
-Tabs: live STT demo, per-model evaluation tables, model comparison, baseline vs improved, overall summary.
+The local app requires `requirements-dev.txt` and a Faster Whisper model (tiny or small). The cloud dashboard only needs `requirements.txt` and runs from the pre-computed CSVs.
 
 ---
 
@@ -140,7 +147,7 @@ Tabs: live STT demo, per-model evaluation tables, model comparison, baseline vs 
 | faster-whisper | Transcription (CTranslate2 backend) |
 | jiwer | WER / CER computation |
 | LibriSpeech dev-clean | Evaluation dataset |
-| Pandas, Matplotlib, Seaborn | Analysis and plots |
+| Pandas | Data handling |
 | Streamlit | Dashboard |
 | Jupyter | Exploratory notebooks |
 
