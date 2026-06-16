@@ -14,10 +14,8 @@ Usage:
 # Default model to load ("tiny", "small", "medium", "large-v2")
 MODEL_SIZE = "tiny"
 
-# Local directory where Faster-Whisper models are stored.
-# Set to your local path to avoid re-downloading (e.g. "C:/models/faster-whisper").
-# Leave as "" to download from HuggingFace automatically.
-LOCAL_MODEL_DIR = ""
+# Local directory where Faster-Whisper models are stored
+LOCAL_MODEL_DIR = "E:/Coding/models/faster-whisper"
 
 # Device + compute settings
 DEVICE = "cpu"
@@ -29,6 +27,7 @@ LENGTH_PENALTY = 1.0
 COMPRESSION_RATIO_THRESHOLD = 2.4
 NO_SPEECH_THRESHOLD = 0.6
 INITIAL_PROMPT = "Transcribe the audio clearly."
+
 
 # DATA PATHS
 
@@ -52,9 +51,7 @@ GROUND_TRUTH_OUTPUT = "src/evaluation/ground_truth"
 # Transcript output folder
 TRANSCRIPT_ROOT = "src/evaluation/transcripts"
 
-# -----------------------------
 # BASELINE / IMPROVED OUTPUT PATHS
-# -----------------------------
 
 TINY_BASELINE_DIR = f"{TRANSCRIPT_ROOT}/tiny_baseline"
 TINY_IMPROVED_DIR = f"{TRANSCRIPT_ROOT}/tiny_improved"
