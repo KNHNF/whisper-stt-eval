@@ -77,3 +77,5 @@ src/evaluation/stt/transcripts/
 models/
 *.bin
 *.onnx
+HANDOFF.md
+CLAUDE.md
