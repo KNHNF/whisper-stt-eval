@@ -89,8 +89,6 @@ class FasterWhisperSTT:
                 audio_path,
                 **params,
                 word_timestamps=True,
-                chunk_length=16000,
-                condition_on_previous_text=False,
             )
 
             for seg in segments_generator:
@@ -123,6 +121,9 @@ class FasterWhisperSTT:
                 word_timestamps=True
             )
 
+            # transcribe() returns a generator. Materialise it, otherwise the
+            # text join below exhausts it and "segments" comes back empty.
+            segments = list(segments)
             text = " ".join([seg.text.strip() for seg in segments]).strip()
 
             # Build timestamped output

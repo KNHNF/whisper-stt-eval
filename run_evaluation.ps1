@@ -7,6 +7,6 @@ Write-Host "=== Activating virtual environment ==="
 & "$PSScriptRoot\venv\Scripts\Activate.ps1"
 
 Write-Host "=== Running STT Evaluation (tiny model or small model) ==="
-python -m src.evaluation.stt.evaluate_librispeech
+python -m src.evaluation.evaluate_librispeech
 
 Write-Host "`n=== Evaluation Complete ==="

@@ -10,6 +10,9 @@ jiwer==3.0.3
 soundfile==0.13.1
 sounddevice==0.4.7
 
+# Tests (offline, no model or dataset needed)
+pytest==9.2.0
+
 # Analysis
 numpy==2.4.2
 matplotlib==3.10.8

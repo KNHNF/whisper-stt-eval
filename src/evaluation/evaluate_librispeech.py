@@ -18,22 +18,27 @@ def collect_files(model_size: str):
     gt_root = os.path.join(GROUND_TRUTH_OUTPUT, LIBRISPEECH_DATASET)
     hyp_root = os.path.join(TRANSCRIPT_ROOT, model_size, LIBRISPEECH_DATASET)
 
+    if not os.path.isdir(gt_root):
+        raise FileNotFoundError(
+            f"Ground truth folder not found: {gt_root}. "
+            "Run src/scripts/extract_ground_truth.py first."
+        )
 
     file_pairs = []
 
-    for speaker in os.listdir(gt_root):
+    for speaker in sorted(os.listdir(gt_root)):
         spk_path = os.path.join(gt_root, speaker)
         if not os.path.isdir(spk_path):
             continue
 
-        for chapter in os.listdir(spk_path):
+        for chapter in sorted(os.listdir(spk_path)):
             chap_path = os.path.join(spk_path, chapter)
             if not os.path.isdir(chap_path):
                 continue
 
-            for fname in os.listdir(chap_path):
+            for fname in sorted(os.listdir(chap_path)):
                 if fname.endswith(".txt"):
-                    utt_id = fname.replace(".txt", "")
+                    utt_id = fname[: -len(".txt")]
                     ref_path = os.path.join(chap_path, fname)
 
                     hyp_path = os.path.join(hyp_root, speaker, chapter, fname)
@@ -58,12 +63,20 @@ def evaluate_model(model_size: str, max_files=None):
     # improved decoding = True if folder name contains "improved"
     use_improved = "improved" in model_size
 
-    stt = FasterWhisperSTT(model_size=real_model, improved=use_improved)
-
+    # Collect files first so a missing dataset fails before the slow model load.
     pairs = collect_files(model_size)
 
-    if max_files:
+    if max_files is not None:
         pairs = pairs[:max_files]
+
+    if not pairs:
+        raise RuntimeError(
+            f"No utterances to evaluate for {model_size}. Each needs a ground "
+            "truth .txt, a transcript .txt (from batch_transcribe.py) and the "
+            "matching .flac under the paths set in src/stt/config.py."
+        )
+
+    stt = FasterWhisperSTT(model_size=real_model, improved=use_improved)
 
     results = []
     total_wer = 0

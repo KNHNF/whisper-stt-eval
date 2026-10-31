@@ -53,6 +53,20 @@ Key takeaways:
 
 ---
 
+## Quick start (offline, no model or dataset)
+
+The scoring code and tests need only `jiwer` and `pytest`:
+
+```bash
+pip install jiwer==3.0.3 pytest==9.2.0
+python -c "from src.evaluation.wer_utils import compute_wer; from src.evaluation.cer_utils import compute_cer; r='the cat sat on the mat'; h='The cat sit on mat.'; print(compute_wer(r,h), compute_cer(r,h))"
+python -m pytest
+```
+
+The example prints `0.3333333333333333 0.22727272727272727`. By hand: WER is 2 errors (one substitution, one deleted word) over 6 reference words. CER is 5 character edits (one substitution, plus the four characters of the deleted `the `) over the 22 normalised reference characters.
+
+---
+
 ## Setup
 
 **1. Get the dataset**
@@ -85,9 +99,15 @@ pip install -r requirements-dev.txt
 
 ## Running the Evaluation
 
+The full run needs the dataset, a Faster Whisper model and several steps in order:
+
 ```bash
+python src/scripts/extract_ground_truth.py   # reference .txt files
+python src/scripts/batch_transcribe.py       # transcripts; edit the model/tag at the bottom of the file
 python -m src.evaluation.evaluate_librispeech
 ```
+
+`evaluate_librispeech` only scores utterances that have a ground truth file, a transcript file from `batch_transcribe.py` and the `.flac` audio. It then re-transcribes the audio itself for timing and scoring, so the batch transcripts act as an availability filter. If nothing matches it stops with an error naming what is missing.
 
 Or use the PowerShell script:
 
@@ -95,7 +115,7 @@ Or use the PowerShell script:
 .\run_evaluation.ps1
 ```
 
-To switch models, edit `evaluate_all()` in `evaluate_librispeech.py`:
+`evaluate_all()` in `evaluate_librispeech.py` currently evaluates only `small_improved`, on the first 50 utterances in sorted order. To run other variants, edit its `models` list:
 
 ```python
 models = ["tiny_baseline", "tiny_improved", "small_baseline", "small_improved"]
@@ -112,7 +132,7 @@ Results are saved to `data/evaluation_results/{model}_results.csv` with columns:
 beam_size=1, temperature=0.0, vad_filter=True
 ```
 
-**Improved** - fuller search with fallback:
+**Improved** - fuller search with fallback (also uses `vad_filter=True`):
 ```python
 beam_size=5, best_of=5, patience=1.2,
 temperature=[0.0, 0.2, 0.4],
@@ -159,6 +179,10 @@ The local app requires `requirements-dev.txt` and a Faster Whisper model (tiny o
 - Evaluation covers 50 utterances from a single speaker (1272), not representative of broader acoustic diversity
 - Improved decoding does not meaningfully reduce WER on this dataset; the overhead may not be worth it for CPU deployments
 - No punctuation or casing in WER calculation (both ref and hyp are lowercased and stripped of punctuation before scoring)
+- Normalisation is for English text: accents are folded to the base letter and characters with no ASCII base are dropped
+- An empty reference raises `ValueError` in both `compute_wer` and `compute_cer` instead of returning a score
+- The committed CSVs were produced before a CER normalisation fix (a trailing space after final punctuation added one spurious character error per row). Recomputing CER from the stored `ref` and `hyp` columns gives equal or slightly lower values on most rows; WER is unaffected. The CER column in the table above has not been regenerated
+- The tests use a fake model, so they do not check transcription quality or real `faster-whisper` behaviour
 
 ---
 
