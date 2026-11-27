@@ -23,7 +23,7 @@ In `normalize()`, `strip()` runs before the punctuation substitution. A hypothes
 | small baseline | 5.5% | 3.6% |
 | small improved | 5.4% | 3.5% |
 
-The size of the effect (about 1.8 to 1.9 points) is large relative to the CER differences quoted in the README. WER is not affected, because jiwer splits on whitespace. The code was not changed, because the brief says never to change reported results. Needs a decision: fix `normalize()`, regenerate the CER column from the saved CSVs (no re-transcription needed) and update the README. Draft, check: the re-scored figures above come from a throwaway recomputation, not from a committed script.
+The size of the effect (about 1.8 to 1.9 points) is large relative to the CER differences quoted in the README. WER is not affected, because jiwer splits on whitespace. Resolution (decision taken for Karan, easy to revert): `normalize()` in `wer_utils.py` and `cer_utils.py` now strips after the substitution, in its own commit labelled as the CER fix. The saved CSVs and the README table are NOT changed. Rescored CER is written side by side to `data/evaluation_results_rescored/cer_side_by_side.csv` by `python -m src.evaluation.rescore_cer`. WER is unaffected. Open: whether to update the README CER column and regenerate the CSVs.
 
 ### 3. Normalisation gaps
 

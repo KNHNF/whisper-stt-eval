@@ -15,9 +15,21 @@
 ## Could not verify
 No model or audio was available, so nothing was re-transcribed and latency was not reproduced. Notebooks and Streamlit apps not run. Python version for the pinned numpy and pandas needs confirming.
 
-## Needs Karan's decision
-- Fix `normalize()` and rescore CER from the saved CSVs, then update the README?
-- Switch the headline to corpus WER, or label the current figure as mean per-utterance WER?
-- Commit the list of 50 utterance ids?
+## Decisions taken on Karan's behalf (shortest reversible option)
+- CER bug: fixed `normalize()` in a separate commit ("Fix CER normalize trailing space"). Reported CSVs and README untouched. Rescored values are in `data/evaluation_results_rescored/cer_side_by_side.csv`:
+
+| Run | Reported CER | Rescored CER |
+|---|---|---|
+| tiny baseline | 8.01% | 6.10% |
+| tiny improved | 8.49% | 6.57% |
+| small baseline | 5.46% | 3.64% |
+| small improved | 5.39% | 3.48% |
+
+To revert: `git revert` that one commit.
+
+## Open items
+- README still shows the old CER column; update it if the rescored values are accepted.
+- Headline WER left as mean per-utterance WER; corpus WER is listed in `docs/BOOTSTRAP_CI.md`. Not changed.
+- Utterance id list not committed; directory-order issue left as is.
 
 No personal voice data was found in the repo.

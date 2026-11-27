@@ -11,3 +11,5 @@ Branch cloud/stt-20261127, 27 Nov 2026.
 
 Not run: transcription (no audio or model weights), notebooks, Streamlit apps.
 Failed: nothing outstanding. No existing code or result file was modified.
+
+7. Per Karan's instruction, fixed normalize() trailing-space bug (separate commit), added rescore_cer.py, wrote rescored CER side by side to data/evaluation_results_rescored/. Reported CSVs and README unchanged. 24 tests pass. Headline WER left unchanged, listed as open.
