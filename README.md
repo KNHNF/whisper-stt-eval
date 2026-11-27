@@ -26,6 +26,8 @@ Key takeaways:
 - Improved decoding adds negligible accuracy gains but roughly doubles latency on tiny and adds ~0.7s on small
 - Tiny is viable for real-time CPU use; small is better suited to batch or offline work
 
+Confidence intervals, a method review and a reproducibility guide are in `docs/` (`BOOTSTRAP_CI.md`, `METHOD_REVIEW.md`, `REPRODUCIBILITY.md`).
+
 ---
 
 ## What it does
