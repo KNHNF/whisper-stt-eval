@@ -10,16 +10,13 @@ def test_normalize_lowercases_and_strips_punctuation():
     assert wer_normalize("  Hello, World!  ").strip() == "hello world"
 
 
-def test_normalize_leaves_trailing_space_after_final_punctuation():
-    # Known quirk, documented in docs/METHOD_REVIEW.md. strip() runs before the
-    # punctuation substitution, so "Hello." becomes "hello ". Kept as is so the
-    # reported CER values stay reproducible.
-    assert wer_normalize("Hello.") == "hello "
+def test_normalize_has_no_trailing_space_after_final_punctuation():
+    # Regression test for the trailing-space bug (METHOD_REVIEW.md finding 2).
+    assert wer_normalize("Hello.") == "hello"
 
 
-def test_cer_penalises_trailing_punctuation_in_hypothesis():
-    # Same quirk seen through CER: one spurious edit for the trailing space.
-    assert compute_cer("hello", "hello.") == pytest.approx(1 / 5)
+def test_cer_ignores_trailing_punctuation_in_hypothesis():
+    assert compute_cer("hello", "hello.") == 0.0
 
 
 def test_normalize_keeps_apostrophes():

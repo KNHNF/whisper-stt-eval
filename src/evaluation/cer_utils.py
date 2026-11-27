@@ -6,7 +6,7 @@ def normalize(text: str) -> str:
     text = text.lower().strip()
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
     text = re.sub(r"\s+", " ", text)
-    return text
+    return text.strip()  # strip after substitution, see docs/METHOD_REVIEW.md finding 2
 
 def levenshtein(a: str, b: str) -> int:
     dp = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
